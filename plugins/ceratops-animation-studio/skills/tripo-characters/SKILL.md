@@ -132,4 +132,4 @@ exactly 90 degrees and that a bag or weapon stays on its original side.
 For a single featured character, aim for 20,000 to 50,000 faces after
 quad remeshing. Check the triangle count separately before crowd shots.
 The drone, vehicles and furniture can move as rigid objects. See
-[Tripo Studio](https://studio.tripo3d.ai/) for the modeling controls.
+Tripo Studio at https://studio.tripo3d.ai/ for the modeling controls.
