@@ -1,0 +1,29 @@
+{
+  "name": "ceratops-animation-studio",
+  "version": "1.0.0",
+  "description": "Create narrated 2D and 3D animation, plan scenes, compare styles, mix audio and export MP4.",
+  "author": {
+    "name": "Ceratops Code"
+  },
+  "keywords": [
+    "animation",
+    "2d",
+    "3d",
+    "voiceover",
+    "glb",
+    "three.js",
+    "motion graphics"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Ceratops Animation Studio",
+    "shortDescription": "Animate voiceovers with 2D or 3D characters",
+    "developerName": "Ceratops Code",
+    "category": "Creative",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ]
+  }
+}

@@ -1,0 +1,207 @@
+version: 6
+kind: ceratops-sdlc
+repository:
+  tools:
+    uv:
+      executable: uv
+    node:
+      executable: node
+    npm:
+      executable: npm
+    codex:
+      executable: codex
+  actions:
+    bootstrap:
+      requires:
+        tools:
+          - uv
+          - node
+          - npm
+      steps:
+        - run:
+            - uv
+            - sync
+            - --project
+            - scripts
+            - --locked
+        - run:
+            - uv
+            - run
+            - --project
+            - scripts
+            - --locked
+            - python
+            - -c
+            - import shutil, subprocess, sys; tool = shutil.which(sys.argv[1]); sys.exit(subprocess.call([tool,
+              *sys.argv[2:]]) if tool else f'{sys.argv[1]} is not on PATH')
+            - npm
+            - --prefix
+            - scripts
+            - ci
+    pre-build-checks:
+      check-groups:
+        source-npm-markdown-lint:
+          requires:
+            tools:
+              - node
+              - npm
+          validation-tools:
+            - npm-markdown-lint
+          steps:
+            - run:
+                - npm
+                - --prefix
+                - scripts
+                - run
+                - lint:markdown
+          result-reusal:
+            tracked-files:
+              - '**'
+            tracked-setup-files:
+              - .ceratops/sdlc/sdlc.yml
+              - .gitattributes
+            tracked-tools:
+              - node
+              - npm
+        source-ruff:
+          requires:
+            tools:
+              - uv
+          validation-tools:
+            - ruff
+          steps:
+            - run:
+                - uv
+                - run
+                - --project
+                - scripts
+                - --locked
+                - python
+                - -m
+                - ruff
+                - check
+                - .
+                - --config
+                - scripts/pyproject.toml
+          result-reusal:
+            tracked-files:
+              - '**/*.py'
+              - '**/*.pyi'
+              - '**/*.ipynb'
+              - '**/pyproject.toml'
+              - '**/ruff.toml'
+              - '**/.ruff.toml'
+              - '**/.gitignore'
+            tracked-setup-files:
+              - .ceratops/sdlc/sdlc.yml
+              - .gitattributes
+              - required: scripts/pyproject.toml
+              - required: scripts/uv.lock
+            tracked-tools:
+              - uv
+        source-mypy:
+          requires:
+            tools:
+              - uv
+          validation-tools:
+            - mypy
+          steps:
+            - run:
+                - uv
+                - run
+                - --project
+                - scripts
+                - --locked
+                - python
+                - -m
+                - mypy
+                - --config-file
+                - scripts/pyproject.toml
+          result-reusal:
+            tracked-files:
+              - '**/*.py'
+              - '**/*.pyi'
+              - '**/pyproject.toml'
+              - '**/mypy.ini'
+              - '**/.mypy.ini'
+              - '**/setup.cfg'
+            tracked-setup-files:
+              - .ceratops/sdlc/sdlc.yml
+              - .gitattributes
+              - required: scripts/pyproject.toml
+              - required: scripts/uv.lock
+            tracked-tools:
+              - uv
+        source-actionlint:
+          requires:
+            tools:
+              - uv
+          validation-tools:
+            - actionlint
+          steps:
+            - run:
+                - uv
+                - run
+                - --project
+                - scripts
+                - --locked
+                - python
+                - scripts/run-actionlint.py
+          result-reusal:
+            tracked-files:
+              - .github/**
+              - scripts/run-actionlint.py
+            tracked-setup-files:
+              - .ceratops/sdlc/sdlc.yml
+              - .gitattributes
+              - required: scripts/pyproject.toml
+              - required: scripts/uv.lock
+            tracked-tools:
+              - uv
+        tests:
+          requires:
+            tools: []
+          no-op: No repository test command has been detected or declared.
+
+deliverables:
+  apps:
+    ceratops-animation-studio:
+      root-dir: plugins/ceratops-animation-studio
+      manifest: plugins/ceratops-animation-studio/.codex-plugin/plugin.json
+      additional-source-files:
+        - .agents/plugins/marketplace.json
+      version:
+        file: plugins/ceratops-animation-studio/.codex-plugin/plugin.json
+        field: version
+      build-after: []
+      actions:
+        pre-build-checks:
+          check-groups:
+            source:
+              requires:
+                tools: [uv]
+              steps:
+                - run:
+                    - uv
+                    - run
+                    - --project
+                    - scripts
+                    - --locked
+                    - python
+                    - plugins/ceratops-animation-studio/skills/make-2d-video/kit/tools/verify_kit.py
+        deploy:
+          parameters: []
+          requires:
+            tools: [codex]
+          steps:
+            - run:
+                - codex
+                - plugin
+                - marketplace
+                - add
+                - .
+            - run:
+                - codex
+                - plugin
+                - add
+                - ceratops-animation-studio@ceratops-animation-studio
