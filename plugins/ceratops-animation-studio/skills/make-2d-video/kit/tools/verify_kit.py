@@ -33,7 +33,7 @@ EXPECTED = {
     "examples/reaction-time/story/shots.json": "9b1921e8e42c2498",
     "package.json": "e8e7c728029a4365",
     "player.html": "5ffdd7da4a48cd4b",
-    "render.mjs": "a6ecd7a8fd7d6a8e",
+    "render.mjs": "27ed500fcc9982e3",
     "tools/beats.py": "fce29d0be8f2dd88",
     "tools/common.py": "5cc78177f8312ed0",
     "tools/doctor.py": "30536403a12e710f",

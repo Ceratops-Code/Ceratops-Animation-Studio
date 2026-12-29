@@ -18,6 +18,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const args = {}; { const a = process.argv.slice(2); for (let i = 0; i < a.length; i++) { if (a[i].startsWith('--')) { const k = a[i].slice(2); const v = a[i + 1] && !a[i + 1].startsWith('--') ? a[++i] : true; args[k] = v; } } }
 if (!args.project) { console.error('usage: node render.mjs --project projects/<name> [options]'); process.exit(1); }
 const PROJECT = path.resolve(args.project);
+const CFG = JSON.parse(fs.readFileSync(path.join(PROJECT, 'config.json'), 'utf8').replace(/^\uFEFF/, ''));
 const BUILD = path.join(PROJECT, 'build'); fs.mkdirSync(BUILD, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 
@@ -35,9 +36,9 @@ const server = http.createServer((req, res) => {
 await once(server, 'listening');
 const PORT = server.address().port;
 const gl = args.gl || (process.platform === 'linux' ? 'swiftshader' : 'auto');
+const browsers = new Set();
 const LAUNCH = { channel: 'chromium', args: ['--disable-extensions','--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage', ...(gl === 'swiftshader' ? ['--use-angle=swiftshader'] : []), ...(gl === 'gpu' ? ['--enable-gpu', '--use-angle=default'] : [])] };
 const FORMAT = args.format === 'jpeg' ? 'jpeg' : 'png';
-const CFG = JSON.parse(fs.readFileSync(path.join(PROJECT, 'config.json'), 'utf8').replace(/^\uFEFF/, ''));
 const FPS = CFG.fps || 24;
 
 async function openPlayer(browser, style) {
@@ -55,10 +56,12 @@ const shot = (page, f) => page.evaluate(i => window.renderFrame(i), f).then(() =
 const fmtT = s => `${Math.floor(s / 60)}m${String(Math.round(s % 60)).padStart(2, '0')}s`;
 
 async function renderVideo() {
-  const b0 = await chromium.launch(LAUNCH); const p0 = await openPlayer(b0);
+  const b0 = await chromium.launch(LAUNCH);
+  browsers.add(b0); const p0 = await openPlayer(b0);
   const total = await p0.evaluate('window.TOTAL_FRAMES'), fps = FPS;
   const missing = (await p0.evaluate('window.SHOT_LIST')).filter(s => !s.ok); if (missing.length) console.log(`WARNING: ${missing.length} shots have no scene file yet: ${missing.slice(0, 12).map(s => s.id).join(', ')}${missing.length > 12 ? ' …' : ''}`);
   await b0.close();
+  browsers.delete(b0);
   if (missing.length) throw new Error('Missing scenes: ' + missing.map(s => s.id).join(', '));
   const f0 = Math.max(0, Math.round((+args.from || 0) * fps)), f1 = Math.min(total, args.to ? Math.round(+args.to * fps) : total);
   if (!(f1 > f0)) throw new Error('Empty render range');
@@ -72,7 +75,9 @@ async function renderVideo() {
   console.log(`Rendering frames ${f0}-${f1} (${((f1 - f0) / fps).toFixed(1)} s) with ${W} worker(s)…`);
   const work = async (k) => {
     const a = f0 + k * chunk, b = Math.min(f1, a + chunk); if (a >= b) return null;
-    const browser = await chromium.launch(LAUNCH); const page = await openPlayer(browser);
+    const browser = await chromium.launch(LAUNCH);
+    browsers.add(browser);
+    const page = await openPlayer(browser);
     const out = path.join(partsDir, `part_${String(k).padStart(3, '0')}.mp4`);
     const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-preset', args.preset || 'medium', '-crf', String(args.crf || 18), '-pix_fmt', 'yuv420p', '-r', String(fps), out], { stdio: ['pipe', 'inherit', 'inherit'] });
     const closed = once(ff, 'close');
@@ -86,6 +91,7 @@ async function renderVideo() {
     ff.stdin.end();
     const [status] = await closed;
     await browser.close();
+    browsers.delete(browser);
     if (status !== 0) throw new Error('ffmpeg failed for ' + out + ' (exit ' + status + ')');
     return out;
   };
@@ -112,6 +118,7 @@ async function renderStills() {
     if (/^(sheet_\d+|style_grid|[\w.]*_\d+\.\d{2})\.(png|jpeg)$/.test(name)) fs.unlinkSync(path.join(dir, name));
   }
   const browser = await chromium.launch(LAUNCH);
+  browsers.add(browser);
   const all = [];
   const errors = new Set();
   for (const st of styles) {
@@ -126,9 +133,14 @@ async function renderStills() {
   if (args.styles) { const n = all.length / styles.length; await contactSheet(browser, all, path.join(dir, 'style_grid.png'), n, 420); }
   else { const per = 24; for (let i = 0; i < all.length; i += per) await contactSheet(browser, all.slice(i, i + per), path.join(dir, `sheet_${String(i / per + 1).padStart(2, '0')}.png`), 4, 440); }
   await browser.close();
+  browsers.delete(browser);
   if (errors.size) throw new Error([...errors].join('\n'));
   console.log(`Wrote ${all.length} stills + contact sheet(s) to ${dir}`);
 }
 try { if (args.sheet || args.stills || args.styles) await renderStills(); else await renderVideo(); }
 catch (e) { console.error('RENDER FAILED:', e.message); process.exitCode = 1; }
-finally { server.close(); }
+finally {
+  server.close();
+  // A failed player boot must release Chromium even before the first frame.
+  for (const browser of browsers) await browser.close();
+}
