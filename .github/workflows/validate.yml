@@ -1,0 +1,66 @@
+name: Validate
+
+on:
+  pull_request:
+    branches: [main, integ]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  repository-checks:
+    name: validate-repository
+    if: >-
+      github.event_name == 'pull_request' &&
+      (github.base_ref == 'integ' || (github.base_ref == 'main' &&
+      github.head_ref == 'integ' && github.event.pull_request.head.repo.full_name == github.repository)) &&
+      !contains(fromJSON('["dependabot","dependabot[bot]","renovate","renovate[bot]"]'), github.event.pull_request.user.login)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Begin generated repository steps
+      - name: Set up uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+      - name: Set up Node.js
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: ">=22"
+      - name: Install npm validation dependencies
+        run: npm --prefix scripts ci
+      - name: source-npm-markdown-lint
+        shell: bash
+        working-directory: "."
+        run: |
+          npm --prefix scripts run lint:markdown 2>&1 | tee -a "$RUNNER_TEMP/repository-validation.log"
+      - name: source-ruff
+        shell: bash
+        working-directory: "."
+        run: |
+          uv run --project scripts --locked python -m ruff check . --config scripts/pyproject.toml 2>&1 | tee -a "$RUNNER_TEMP/repository-validation.log"
+      - name: source-mypy
+        shell: bash
+        working-directory: "."
+        run: |
+          uv run --project scripts --locked python -m mypy --config-file scripts/pyproject.toml 2>&1 | tee -a "$RUNNER_TEMP/repository-validation.log"
+      - name: source-actionlint
+        shell: bash
+        working-directory: "."
+        run: |
+          uv run --project scripts --locked python scripts/run-actionlint.py 2>&1 | tee -a "$RUNNER_TEMP/repository-validation.log"
+      - name: tests
+        shell: bash
+        working-directory: "."
+        run: |
+          node scripts/check-plugin.mjs 2>&1 | tee -a "$RUNNER_TEMP/repository-validation.log"
+      # End generated repository steps
+
+      - name: Upload validation evidence
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          if-no-files-found: ignore
+          name: repository-validation-evidence
+          path: ${{ runner.temp }}/repository-validation.log

@@ -1,0 +1,46 @@
+version: 2
+updates:
+- package-ecosystem: npm
+  directory: /scripts
+  target-branch: integ
+  schedule:
+    interval: cron
+    cronjob: 0 6 * * *
+    timezone: Asia/Jerusalem
+  groups: &id001
+    compatible-updates:
+      update-types:
+      - minor
+      - patch
+- package-ecosystem: npm
+  directory: /plugins/ceratops-animation-studio/skills/make-2d-video/kit
+  target-branch: integ
+  schedule:
+    interval: cron
+    cronjob: 0 6 * * *
+    timezone: Asia/Jerusalem
+  groups: *id001
+- package-ecosystem: npm
+  directory: /plugins/ceratops-animation-studio/skills/make-3d-video/kit
+  target-branch: integ
+  schedule:
+    interval: cron
+    cronjob: 0 6 * * *
+    timezone: Asia/Jerusalem
+  groups: *id001
+- package-ecosystem: uv
+  directory: /scripts
+  target-branch: integ
+  schedule:
+    interval: cron
+    cronjob: 0 6 * * *
+    timezone: Asia/Jerusalem
+  groups: *id001
+- package-ecosystem: github-actions
+  directory: /
+  schedule:
+    interval: cron
+    cronjob: 0 6 * * *
+    timezone: Asia/Jerusalem
+  target-branch: integ
+  groups: *id001

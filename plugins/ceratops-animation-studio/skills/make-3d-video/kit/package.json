@@ -1,0 +1,14 @@
+{
+  "name": "ceratops-3d-studio",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Animate GLB characters with Three.js and render MP4 video in Chromium.",
+  "scripts": {
+    "example": "node render.mjs --project example --sheet --video"
+  },
+  "dependencies": {
+    "playwright": "1.56.0",
+    "three": "0.169.0"
+  }
+}

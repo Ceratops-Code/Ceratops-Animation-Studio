@@ -1,0 +1,20 @@
+{
+  "name": "ceratops-animation-studio",
+  "owner": {
+    "name": "Ceratops Code"
+  },
+  "plugins": [
+    {
+      "name": "ceratops-animation-studio",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ceratops-animation-studio"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creative"
+    }
+  ]
+}
