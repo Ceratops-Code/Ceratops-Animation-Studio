@@ -51,6 +51,10 @@ The [SDLC contract](.ceratops/sdlc/sdlc.yml) declares the plugin as an
 installable application. The marketplace points to the same source that
 Codex installs. The documentation, scripts and example scenes ship together.
 
+## License
+
+The package is available under the [MIT license](LICENSE).
+
 ## Credits
 
 This English adaptation is based on the animation plugin supplied for this project.

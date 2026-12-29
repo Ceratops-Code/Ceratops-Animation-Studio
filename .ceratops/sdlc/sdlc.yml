@@ -160,8 +160,11 @@ repository:
               - uv
         tests:
           requires:
-            tools: []
-          no-op: No repository test command has been detected or declared.
+            tools: [node, uv]
+          steps:
+            - run:
+                - node
+                - scripts/check-plugin.mjs
 
 deliverables:
   apps:
@@ -179,16 +182,8 @@ deliverables:
           check-groups:
             source:
               requires:
-                tools: [uv]
-              steps:
-                - run:
-                    - uv
-                    - run
-                    - --project
-                    - scripts
-                    - --locked
-                    - python
-                    - plugins/ceratops-animation-studio/skills/make-2d-video/kit/tools/verify_kit.py
+                tools: []
+              no-op: The repository test group checks the complete plugin.
         deploy:
           parameters: []
           requires:

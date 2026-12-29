@@ -2,7 +2,7 @@ name: Validate
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, integ]
     types: [opened, synchronize, reopened, edited, ready_for_review]
 
 permissions:
@@ -12,8 +12,9 @@ jobs:
   repository-checks:
     name: validate-repository
     if: >-
-      github.event_name == 'pull_request' && github.base_ref == 'main' &&
-      github.head_ref == 'integ' && github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event_name == 'pull_request' &&
+      (github.base_ref == 'integ' || (github.base_ref == 'main' &&
+      github.head_ref == 'integ' && github.event.pull_request.head.repo.full_name == github.repository)) &&
       !contains(fromJSON('["dependabot","dependabot[bot]","renovate","renovate[bot]"]'), github.event.pull_request.user.login)
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -49,6 +50,11 @@ jobs:
         working-directory: "."
         run: |
           uv run --project scripts --locked python scripts/run-actionlint.py 2>&1 | tee -a "$RUNNER_TEMP/repository-validation.log"
+      - name: tests
+        shell: bash
+        working-directory: "."
+        run: |
+          node scripts/check-plugin.mjs 2>&1 | tee -a "$RUNNER_TEMP/repository-validation.log"
       # End generated repository steps
 
       - name: Upload validation evidence
