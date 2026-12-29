@@ -18,6 +18,9 @@ export const FILM = {
 
 ## Shot module
 
+The character enters a bedroom, stops after 1.2 seconds, turns toward
+the camera, waves and speaks. Set `voice` to `null` for a silent film.
+
 ```js
 import { THREE, makeHero, shotCam, yawTo, ease, prog } from '/engine/lib.js';
 import { buildRoom } from '/sets/room.js';
@@ -84,3 +87,32 @@ Use `--check` to inspect models, `--sheet 12` for a contact sheet and
 `--stills 1.2,3.5` for individual frames. Use `--video` for MP4 and
 `--serve` for a local browser preview. Options include `--res 480`,
 `--fps 24`, `--range 2-5`, `--shots s1,s3` and `--audio <path>`.
+
+## Scene coordinates and effects
+
+The street follows z with a road from x = -7 to 7. Change the seed to
+vary the houses. The cellar spans x = -2.4 to 2.4 and z = -3 to 3.2
+with a ceiling at 2.75. The bedroom spans x = -2.6 to 2.6 and z = -2.4
+to 3. Set `lamp: 0` for moonlight only. For an indoor medium shot start
+at z near 2 with a field of view of 32 to 38 degrees.
+
+Use `prog(lt, a, b)` for a clamped progress value and `ease.inOut`,
+`ease.out`, `ease.in` or `ease.outBack` for smoothing. `yawTo(a, b)`
+turns a character toward a target. Use `beam.aim(start, end)` each frame.
+A color such as `new THREE.Color(8, 0.3, 0.2)` produces a strong glow.
+Paint repeatable textures with `canvasTex(w, h, draw, [x, y])` and use
+`envMap('night')` or `envMap('warm')` for metal reflections.
+
+Set `eyes: true` for glowing red eyes or specify `color`, `size`, `dx`,
+`up` and `fwd` relative to the head bone. Use `hero.head` for the head
+and `prop.size` for object dimensions. Prop origins are centered. Use
+`dummy: 'robot'` or `dummy: 'human'` for missing characters.
+
+The wake motion blends the initial pose into idle over 0.9 seconds.
+Positive look angles turn toward the character's left shoulder and down.
+Use `hand: 'L'` for a left-handed wave. Use `mix: ['run', lt, weight]`
+to blend in a second movement. Imported motions support FBX, BVH and GLB.
+
+Start with stills and sheets. Render a 720p draft before a 1080p final.
+Use absolute timeline times for individual stills. Shot selection limits
+the frames and audio to the selected intervals.

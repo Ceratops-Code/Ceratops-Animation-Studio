@@ -1,3 +1,5 @@
+// Night street with wet asphalt, houses, lamps, abandoned cars and the moon. The road follows z.
+// Road spans x -7 to 7, sidewalks extend to 11 and buildings sit beyond.
 import { THREE, canvasTex, rng, envMap } from '../engine/lib.js';
 
 const std = o => new THREE.MeshStandardMaterial(o);
@@ -15,6 +17,7 @@ export function buildStreet(scene, { seed = 31, fog = 0.03, moon = 5, light = 1 
   scene.background = FOG.clone(); scene.fog = new THREE.FogExp2(FOG, fog); scene.environment = envMap('night'); scene.environmentIntensity = 1.5 * light;
   const ml = new THREE.DirectionalLight(0x9db8e8, moon); ml.position.set(-18, 26, -30); ml.castShadow = true; ml.shadow.mapSize.set(2048, 2048); Object.assign(ml.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 110 }); ml.shadow.bias = -0.0004; ml.shadow.normalBias = 0.03; scene.add(ml);
   const fill = new THREE.DirectionalLight(0x86a6d8, 2.4 * light); fill.position.set(-9, 7, 20); scene.add(fill, new THREE.HemisphereLight(0x4a6690, 0x10131a, 1.8 * light));
+  // Cracked asphalt and reflective puddles.
   const asphalt = canvasTex(1024, 1024, (g, w, h) => { g.fillStyle = '#17191c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const v = 20 + r() * 30; g.fillStyle = `rgb(${v},${v},${v + 3})`; g.fillRect(r() * w, r() * h, 2, 2); } for (let i = 0; i < 26; i++) { g.strokeStyle = 'rgba(5,5,6,.7)'; g.lineWidth = 1 + r() * 2; g.beginPath(); let x = r() * w, y = r() * h; g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (r() - 0.5) * 80; y += (r() - 0.5) * 80; g.lineTo(x, y); } g.stroke(); } }, [2, 28]);
   const puddles = canvasTex(1024, 1024, (g, w, h) => { g.fillStyle = '#c8c8c8'; g.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { const x = r() * w, y = r() * h, rx = 30 + r() * 120, ry = 15 + r() * 60, gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, '#383838'); gr.addColorStop(0.7, '#484848'); gr.addColorStop(1, 'rgba(200,200,200,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rx, ry, r() * 3, 0, 7); g.fill(); } }, [2, 28]); puddles.colorSpace = THREE.NoColorSpace;
   const road = add(new THREE.PlaneGeometry(14, 200), std({ map: asphalt, roughnessMap: puddles, roughness: 1, metalness: 0.15, color: 0x9aa4b4 }), 0, 0, 0, false); road.rotation.x = -Math.PI / 2;

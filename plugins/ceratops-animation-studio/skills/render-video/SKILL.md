@@ -40,3 +40,18 @@ frame throughput. The silent render is `build/video_silent.mp4`.
 
 Use [audio mixing](../video-sound/SKILL.md) for the final soundtrack. Inspect
 the finished MP4 for timing, sound and composition. Return the file path.
+
+## Review details
+
+For an initial inventory use `--sheet --scale 0.4`. Review each PNG in
+`build/sheets/` and the console output. Identify missing shots by ID.
+Use `--stills` for several points in one scene and `--from` with `--to`
+for a moving preview. Check that titles, labels and captions display
+every glyph, including translated text. When the composition changes,
+inspect the revised frames before the full render.
+
+Use `--format jpeg` for faster frame capture when appropriate. Watch
+memory use and adjust the number of workers. For a long job, use Codex
+background execution and report remaining time from the observed rate.
+After mixing, compare the duration to `story/shots.json`, check the
+audio stream and inspect the final frame grid.

@@ -51,3 +51,18 @@ Describe the story, recurring characters, sets, lighting, visual motifs and
 music. Give each shot a concrete action and contiguous timing. Present the
 plan in five to ten lines. Stop here for a planning request. For a full film,
 continue to [style selection](../video-styles/SKILL.md).
+
+## Input formats and handoff
+
+For timed JSON use an array of `{start,end,text}` segments, a
+`segments` collection or a `words` collection. Timed text can use
+`00:12 - 00:15 Text` or `00:00:12,500 --> 00:00:15,000 Text`.
+If a text file has no timecodes, align it with the recording using the
+plain-text workflow. For other languages, set the corresponding Whisper
+language code. Check that the transcript reads naturally and its end
+is close to the audio duration.
+
+Use a memorable piece of clothing for each character. Record each set's
+window view, props and lighting. Specify transitions, bars, effects and
+ambience where needed. Explain the next step in plain language and offer
+the style comparison when the user asked for planning only.

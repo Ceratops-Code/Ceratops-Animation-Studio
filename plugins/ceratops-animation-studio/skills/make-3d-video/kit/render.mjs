@@ -1,3 +1,10 @@
+// Render a 3D film with Node.js, Chromium and FFmpeg.
+// node render.mjs --project example --check     Inspect model dimensions, bones and orientation.
+// node render.mjs --project example --sheet 12  Review the contact sheet.
+// node render.mjs --project example --stills 1.2,3.5  Export selected frames.
+// node render.mjs --project example --video --res 720  Use 1080 for final output.
+// node render.mjs --project example --serve  Preview in a browser.
+// Use --fps 24, --range 2-5, --shots s1,s2 or --audio path to override the timeline voice.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { spawn, spawnSync } from 'node:child_process'; import { once } from 'node:events'; import { fileURLToPath } from 'node:url';
 const KIT = path.dirname(fileURLToPath(import.meta.url)), a = {}, v = process.argv.slice(2);
 for (let i = 0; i < v.length; i++) if (v[i].startsWith('--')) a[v[i].slice(2)] = v[i + 1] && !v[i + 1].startsWith('--') ? v[++i] : true;
@@ -7,6 +14,7 @@ if (!fs.existsSync(path.join(project, 'timeline.js'))) die(`Missing timeline.js 
 if (!fs.existsSync(path.join(KIT, 'node_modules', 'three'))) die('Run npm install in ' + KIT);
 if (!a.serve && spawnSync('ffmpeg', ['-version']).status !== 0) die('FFmpeg is missing. Install it and reopen the terminal.');
 const res = +(a.res || 720), out = path.join(project, 'out'); if (![360, 480, 720, 1080].includes(res)) die('--res accepts 360, 480, 720, 1080');
+// Read model size, triangle count and bones.
 const mdir = path.join(project, 'models'), models = (fs.existsSync(mdir) ? fs.readdirSync(mdir) : []).filter(f => /\.glb$/i.test(f)).map(file => {
   const b = fs.readFileSync(path.join(mdir, file)), m = { file, mb: +(b.length / 1048576).toFixed(1), tris: 0, bones: 0, names: [] };
   try { const j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12))); for (const x of j.meshes || []) for (const p of x.primitives) m.tris += (p.indices != null ? j.accessors[p.indices].count : j.accessors[p.attributes.POSITION].count) / 3; m.names = (j.skins?.[0]?.joints || []).map(i => j.nodes[i].name); m.bones = m.names.length; m.draco = (j.extensionsUsed || []).some(e => /draco|meshopt/i.test(e)); } catch (e) { m.bad = e.message; } m.tris = Math.round(m.tris); return m; });

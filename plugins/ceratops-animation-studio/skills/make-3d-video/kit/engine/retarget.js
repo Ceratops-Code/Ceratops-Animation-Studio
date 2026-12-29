@@ -1,5 +1,7 @@
 //   const src = await loadMotion('/project/motions/dance.fbx');
 //   hero.addClip('dance', retarget(src, hero));   hero.pose('dance', t);
+// Transfer a motion from Mixamo FBX, CMU BVH or GLB.
+// Apply each source bone’s world-space rotation relative to rest to the corresponding target bone.
 import * as THREE from 'three';
 import { findBones } from './anim.js';
 
@@ -16,6 +18,7 @@ const p = new THREE.Vector3(), s = new THREE.Vector3();
 const wq = o => { const q = new THREE.Quaternion(); o.matrixWorld.decompose(p, q, s); return q; }, wp = o => new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);
 const yawOf = b => { const k = ['upperArm', 'thigh'].find(k => b['L' + k] && b['R' + k]); if (!k) return new THREE.Quaternion(); const d = wp(b['L' + k]).sub(wp(b['R' + k])); return new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(-d.z, d.x)); };
 const legLen = b => Math.abs(wp(b.hips).y - wp(b.Lfoot || b.Lshin).y) || 1;
+// Select a clip by index or name, trim it in seconds and use inPlace to remove travel.
 export function retarget(src, hero, { clip = 0, from = 0, to = null, inPlace = true, fps = 30 } = {}) {
   if (!hero.rig) throw new Error('Motion transfer requires a skeleton.');
   const c = typeof clip === 'number' ? src.clips[clip] : src.clips.find(x => x.name === clip); if (!c) throw new Error(`Unknown motion «${clip}». Available: ${src.clips.map(x => x.name).join(', ')}`);
@@ -31,6 +34,7 @@ export function retarget(src, hero, { clip = 0, from = 0, to = null, inPlace = t
     const h = wp(sb.hips).applyQuaternion(yaw); start ||= h.clone(); footLow = Math.min(footLow, ...['Lfoot', 'Rfoot', 'Ltoe', 'Rtoe'].filter(x => sb[x]).map(x => wp(sb[x]).y));
     PT.set([inPlace ? 0 : (h.x - start.x) * k, h.y, inPlace ? 0 : (h.z - start.z) * k], i * 3);
   }
+  // Foot height in the rest pose.
   const foot0 = Math.min(...['Lfoot', 'Ltoe'].filter(x => tb[x]).map(x => hero.rig.rest.get(tb[x]).p.y), hip0.y);
   for (let i = 0; i < n; i++) { p.set(hip0.x + PT[i * 3], (PT[i * 3 + 1] - footLow) * k + foot0, hip0.z + PT[i * 3 + 2]).applyMatrix4(hipInv); p.toArray(PT, i * 3); }
   const tracks = order.map(o => new THREE.QuaternionKeyframeTrack(o.name + '.quaternion', times, QT.get(o))); tracks.push(new THREE.VectorKeyframeTrack(tb.hips.name + '.position', times, PT));

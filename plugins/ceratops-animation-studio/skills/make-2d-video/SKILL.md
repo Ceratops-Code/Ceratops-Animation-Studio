@@ -29,3 +29,30 @@ another language. Match transcription to the actual speech.
 Ask for missing inputs together. Show the style comparison and a preview
 before the long render. Use agreed defaults for optional preferences and
 wait for required approvals. Keep changes within the requested stages.
+
+## Directing the film
+
+A shot is one continuous piece between cuts. A frame is a single image.
+Explain progress in the user's language, using “scene” for a shot.
+Estimate completion time from the observed render speed.
+
+The engine draws each frame in HTML Canvas or Three.js. Chromium captures
+the result and FFmpeg assembles the video. Preserve every spoken word in
+its original order. Show the concrete action while the corresponding line
+plays. For an abstract phrase, use a metaphor, diagram or reaction.
+
+Do not ask for a style before there are representative scenes to compare.
+Choose the look from the user's own shots. If a choice is optional, use
+Emerald as the default. Keep one identifying color per character. For
+uncertain framing, choose a close-up for emotion, an insert for an object,
+a technical diagram for a mechanism or 3D for a wide space.
+
+Use the [story guide](references/story-breakdown.md) for timing and the
+[engine reference](references/engine-api.md) for scene code. Inspect
+motion and captions before the full render. Use the
+[audio reference](references/sound-design.md)
+for score sections, effects and ambience. To preview the sound first,
+run `python audio/mix.py --project projects/<slug>` in the working studio
+and listen to `build/mix.wav`. Finish with the silent render and mix.
+Check the final duration, the soundtrack and a contact sheet sampled at
+ten-second intervals. Deliver the MP4 and its location.

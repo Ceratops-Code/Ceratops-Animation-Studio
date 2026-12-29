@@ -1,3 +1,4 @@
+// Use --check to compare the original pose, idle, walk, run, talk and wave for each model.
 import { THREE, makeHero, makeProp, envMap } from './lib.js';
 const files = await (await fetch('/models.json')).json();
 export const FILM = { fps: 24, shots: files.map((f, i) => ({ id: f.file, start: i, end: i + 1, async init() {
