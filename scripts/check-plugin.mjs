@@ -43,4 +43,16 @@ execFileSync('uv', [
   'run', '--project', 'scripts', '--locked', 'python',
   join(skills, 'make-2d-video/kit/tools/verify_kit.py'),
 ], { stdio: 'inherit' });
+const subtitleTest = `
+from parse_script import parse_srt_vtt
+cue = "WEBVTT\\n\\n00:00:01.000 --> 00:00:03.000 align:start position:0%\\n<b>Hello</b>\\nworld"
+assert parse_srt_vtt(cue) == [{"start": 1, "end": 3, "text": "Hello world"}]
+srt = "1\\n00:00:01,000 --> 00:00:03,000\\nHello world"
+assert parse_srt_vtt(srt) == parse_srt_vtt(cue)
+`;
+execFileSync('uv', [
+  'run', '--project', 'scripts', '--locked', 'python', '-B', '-c',
+  'import sys; sys.path.insert(0, sys.argv[1]); ' + subtitleTest,
+  join(skills, 'make-2d-video/kit/tools'),
+], { stdio: 'inherit' });
 console.log('Plugin catalog, eight skills, references and both engines passed.');

@@ -48,7 +48,8 @@ def parse_srt_vtt(txt):
         m = re.search(r"([\d:.,]+)\s*-->\s*([\d:.,]+)", block)
         if not m:
             continue
-        body = block[m.end() :].strip()
+        # WebVTT settings belong to the timing line, before the cue payload.
+        body = block[m.end() :].partition("\n")[2].strip()
         body = re.sub(r"<[^>]+>", "", body).replace("\n", " ").strip()
         if body:
             cues.append(

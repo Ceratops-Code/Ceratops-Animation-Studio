@@ -28,4 +28,5 @@ window.renderAt = t => {
   renderer.toneMappingExposure = (s.exposure ?? 1.3) * Math.max(0, k); rp.scene = s.scene; rp.camera = s.camera; s.camera.aspect = W / H; s.camera.updateProjectionMatrix(); composer.render(); return s.id;
 };
 const gl = renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info'); window.GPU = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '?';
+window.SHOT_RANGES = shots.map(({ start, end }) => [start, end]);
 window.FILM_END = end; window.FPS = FILM.fps || 24; window.VOICE = FILM.voice ? '/project/' + FILM.voice : null; window.READY = true;

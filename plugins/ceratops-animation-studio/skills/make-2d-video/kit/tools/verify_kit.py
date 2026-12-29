@@ -38,7 +38,7 @@ EXPECTED = {
     "tools/common.py": "5cc78177f8312ed0",
     "tools/doctor.py": "30536403a12e710f",
     "tools/new_project.py": "ab589ca5045b3071",
-    "tools/parse_script.py": "aefa7e6bf8cc75be",
+    "tools/parse_script.py": "3af83c55fdcec1d1",
     "tools/transcribe.py": "a6b3b6fa5b5c020c",
 }
 bad = 0
