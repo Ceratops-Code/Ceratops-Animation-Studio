@@ -17,6 +17,21 @@ Open a new Codex session. Attach a voiceover and ask for an animated video.
 For a 3D film, supply GLB characters and a script. The sample uses simple
 placeholder models. Tripo Studio is optional.
 
+## What to ask for
+
+- Make a short animated explainer from this recording.
+- Create a vertical video with captions for Shorts.
+- Show the five styles on my scenes and make the lighting warmer.
+- Lower the music under the voiceover.
+- Export the final cut in 4K.
+
+For a 2D film, the recording is the only required input. Supply a plain
+script, SRT, VTT, JSON or timed text if you have one. The studio can
+transcribe the recording and align the words to your script. Choose
+16:9 or 9:16, 720p through 2160p, optional captions and an original
+track, your own music or silence. The built-in sound library includes
+over thirty effects. The 3D workflow also accepts a script without audio.
+
 ## Skills
 
 | Skill | Use |
@@ -44,6 +59,21 @@ the timings directly. The first transcription downloads a model.
 The plugin copies its engine into a project folder. Keep recordings, models,
 working files and exports outside the source repository. Use the original
 music workflow through Sound or supply your own audio.
+
+## What happens on first use
+
+Codex prepares a working copy of the selected engine with permission.
+The JavaScript packages supply Three.js and fonts. Chromium captures
+the frames and FFmpeg joins the video and sound. For automatic timing,
+the Python tools use faster-whisper. Allow around 1 GB for the initial
+setup and additional space for the speech model and renders.
+
+The renderer draws every frame with code. This keeps recurring characters
+consistent and lets you revise individual captions, camera moves and
+diagrams. A 47-second sample took about ten minutes at 720p on a slow
+two-thread system. A modern desktop can be several times faster. Long
+4K videos may need an overnight render. Use a short preview to estimate
+the actual speed of your computer.
 
 ## Development
 

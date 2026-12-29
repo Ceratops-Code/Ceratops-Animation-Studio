@@ -33,3 +33,36 @@ reveal. Limit simultaneous effects. Use a restrained bed of rain, wind,
 city, room tone, murmur or hum. Adjust music and effects in 2 dB steps.
 The mixer reduces music by 9 dB and ambience by 5 dB under speech. The
 default master target is -14 LUFS. Listen for intelligibility and clipping.
+
+## Library and cue placement
+
+To audition the built-in score when selected, use
+`python audio/music.py --mood tension --intensity 0.7 --dur 20 --out build/test_tension.wav`.
+Use `python audio/sfx.py --demo build/sfx_demo` to audition effects.
+Confirm the output location. A cue can include `dur`, `seed` and `pitch`.
+
+- Camera and motion effects include `whoosh`, `swish`, `slowmo`,
+  `freeze`, `powerup` and `glitch`.
+- Graphic accents include `pop`, `blip`, `counter`, `ding`, `shimmer`,
+  `flash`, `buzz`, `tick` and `clock`.
+- Action and reveal effects include `riser`, `impact`, `stinger`,
+  `heartbeat`, `hit`, `kick`, `footstep` and `whistle`.
+- Scene sounds include `carpass`, `phonebuzz`, `phonering`, `cheer`,
+  `applause`, `murmur`, `rain`, `thunder`, `wind`, `roomtone`,
+  `city` and `hum`.
+
+Use a riser one to two seconds before a reveal, followed by an impact or
+stinger on the reveal. Use slow motion at the start of a slowdown and
+freeze at the instant time stops. Pair a discovery with a ding or shimmer.
+Keep at most two simultaneous cues under dialogue.
+
+Start with quiet UI sounds at -16 to -12 dB, ordinary effects at -10 to
+-6 dB and dramatic accents at -6 to -3 dB. Loop ambience across most
+shots at -28 to -18 dB with 0.4-second fades. The default music gain is
+-17 dB relative to narration and the effects gain is -6 dB. Adjust with
+`config.music.gainDb` and `config.sfx.gainDb`. Set `config.loudness`
+for a different target. Measure the finished audio with FFmpeg.
+
+```sh
+ffmpeg -i out/film.mp4 -af ebur128=framelog=quiet -f null -
+```

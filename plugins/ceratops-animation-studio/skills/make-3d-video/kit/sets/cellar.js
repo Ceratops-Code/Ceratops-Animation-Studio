@@ -1,3 +1,6 @@
+// Brick cellar with an earth floor, jars and a warm hanging bulb.
+// Call set.update(t) to swing the bulb. Adjust set.bulb.intensity for brightness.
+// Interior bounds are x ±2.4, z -3 to 3.2, ceiling 2.75. Place the camera near z 2.6 facing -z.
 import { THREE, canvasTex, rng, glowSprite, WARM, envMap } from '../engine/lib.js';
 
 const TAU = Math.PI * 2, dataTex = t => { t.colorSpace = THREE.NoColorSpace; return t; };
@@ -67,12 +70,14 @@ export function buildCellar(scene, { seed = 5, light = 11 } = {}) {
   const f = add(new THREE.PlaneGeometry(4.8, 6.2), std({ map: rep(fl.map, 1.6, 2), roughnessMap: rep(fl.rough, 1.6, 2), roughness: 1 }), 0, 0, 0.1, false); f.rotation.x = -Math.PI / 2;
   const wm = std({ map: wood, roughness: 0.85 }), c = add(new THREE.PlaneGeometry(4.8, 6.2), std({ map: rep(wood, 2, 5), roughness: 0.9, color: 0x8a7a6a }), 0, 2.75, 0.1, false); c.rotation.x = Math.PI / 2;
   for (const z of [-2.2, -0.9, 0.4, 1.7]) add(new THREE.BoxGeometry(4.8, 0.16, 0.14), wm, 0, 2.67, z);
+  // Shelves of jars on the back and left walls.
   const jars = [0x8a2f1c, 0x6f8a2c, 0xc27a1e, 0x5a2348, 0xa89a4a], lid = std({ color: 0xb08a3a, metalness: 0.7, roughness: 0.4 });
   const shelf = (x, z, len, ry) => { const g = new THREE.Group(), put = (geo, m, px, py, pz) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
     for (const y of [0.45, 0.95, 1.45, 1.95]) { put(new THREE.BoxGeometry(len, 0.04, 0.34), wm, 0, y, 0); for (let u = -len / 2 + 0.12; u < len / 2 - 0.08; u += 0.17 + r() * 0.08) { if (r() < 0.16) continue; const h = 0.17 + r() * 0.1, rad = 0.055 + r() * 0.02, col = new THREE.Color(jars[Math.floor(r() * jars.length)]); put(new THREE.CylinderGeometry(rad, rad, h, 14), std({ color: col, roughness: 0.12, envMapIntensity: 1.6, emissive: col, emissiveIntensity: 0.05 }), u, y + 0.02 + h / 2, (r() - 0.5) * 0.1); put(new THREE.CylinderGeometry(rad * 0.85, rad * 0.85, 0.025, 14), lid, u, y + 0.035 + h, g.children[g.children.length - 1].position.z); } }
     for (const k of [-1, 1]) for (const zz of [-0.15, 0.15]) put(new THREE.BoxGeometry(0.05, 2.15, 0.05), wm, k * (len / 2 - 0.02), 1.075, zz); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); };
   shelf(-0.95, -2.78, 2.2, 0); shelf(1.35, -2.78, 1.8, 0); shelf(-2.17, -0.9, 2.4, Math.PI / 2);
   for (const [x, z, s, ry] of [[1.85, -1.7, 0.62, 0.2], [1.95, -1.0, 0.5, -0.3], [1.86, -1.65, 0.4, 0.7]]) { const o = add(new THREE.BoxGeometry(s, s * 0.75, s), wm, x, s * 0.375 + (s === 0.4 ? 0.465 : 0), z); o.rotation.y = ry; }
+  // Hanging bulb and faint cool light from above.
   const lamp = new THREE.Group(); lamp.position.set(-0.5, 2.6, 0.1); scene.add(lamp); const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.4), std({ color: 0x111111 })); wire.position.y = -0.2; const ball = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(7, 4.4, 2) })); ball.position.y = -0.45; const halo = glowSprite(new THREE.Color(1.1, 0.6, 0.25), 0.7); halo.position.y = -0.45;
   const bulb = new THREE.PointLight(WARM, light, 12, 1.8); bulb.position.y = -0.5; bulb.castShadow = true; bulb.shadow.mapSize.set(1024, 1024); bulb.shadow.bias = -0.002; bulb.shadow.normalBias = 0.03; lamp.add(wire, ball, halo, bulb);
   const front = new THREE.PointLight(0xffc890, light * 0.45, 9, 1.6); front.position.set(-1.4, 1.7, 2.9); scene.add(front, new THREE.HemisphereLight(0x6a5644, 0x20160e, 1.1));

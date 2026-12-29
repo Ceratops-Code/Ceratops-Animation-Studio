@@ -56,3 +56,31 @@ frames and previews in `build/`. Its temporary video parts are removed
 after assembly. The mixer owns the mix in `build/` and the MP4 in `out/`.
 The 3D engine writes previews and timestamped films in `out/`. Ask before
 replacing user files.
+
+## Platform notes and maintenance
+
+On macOS use Homebrew for FFmpeg and Node.js. On Linux use the system
+package manager for FFmpeg and a supported Node.js distribution. On
+Windows the FFmpeg package is available through WinGet as
+`Gyan.FFmpeg`. Open a new terminal after a system installation.
+Use a project environment for Python packages. Check the Python version
+before invoking the tools. On Windows `py -3` can locate Python when a
+store shortcut takes precedence.
+
+The doctor reports dependency status. Its `--install` operation can run
+package installers, so obtain approval first. Check whether the Chromium
+binary and the Windows dependency checker are available before rendering.
+On Linux, Chromium may require extra system libraries. Confirm any
+system changes separately. The renderer supports software graphics.
+
+Allow approximately 600 MB for JavaScript dependencies and Chromium.
+The first transcription also downloads a Whisper model. The original
+guide estimated about 75 MB for base and 500 MB for small. The actual
+download depends on the model variant. A ten-minute 1080p output may
+take 150 to 300 MB, plus temporary render space.
+
+For a studio update, preserve the entire projects directory and any
+custom style definitions. Compare the existing working copy with the
+new kit before replacing engine files. Keep the source project separate
+from generated assets. A modified style file will differ from the stock
+integrity record.

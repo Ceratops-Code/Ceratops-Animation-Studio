@@ -1,3 +1,4 @@
+// The woman in the cellar waves and speaks.
 import { THREE, makeHero, shotCam, yawTo, ease, prog } from '/engine/lib.js';
 import { buildCellar } from '/sets/cellar.js';
 
